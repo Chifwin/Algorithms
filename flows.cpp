@@ -79,3 +79,56 @@ struct Dinic {
         return f;
     }
 } flow;
+
+template<int MAXN>
+struct MCMF{
+    int n;
+    ll cost[MAXN][MAXN], cap[MAXN][MAXN];
+    ll d[MAXN], pot[MAXN], par[MAXN];
+    char used[MAXN];
+    void init(int _n){
+        n = _n;
+        fi(n) fj(n) cost[i][j] = cap[i][j] = 0;
+        fill(pot, pot+n, 0);
+    }
+    void add_edge(int from, int to, ll _cost, ll _cap){
+        cost[from][to] =  _cost, cap[from][to] = _cap;
+        cost[to][from] = -_cost, cap[to][from] =    0;
+    }
+    bool dijkstra(int s, int t) {
+        fill(used, used+n, 0);
+        fill(d, d+n, INF);
+        d[s] = 0;
+        min_pq<pll> pq;
+        pq.push({0, s});
+        while(pq.size()) {
+            int v = pq.top().s;
+            pq.pop();
+            if (used[v]) continue;
+            used[v] = 1;
+            fi(n){
+                int w = cost[v][i] + pot[v] - pot[i];
+                if (!used[i] && cap[v][i] > 0 && mineq(d[i], d[v] + w)) {
+                    par[i] = v;
+                    pq.push({d[i], i});
+                }
+            }
+        }
+        return d[t] < INF;
+    }
+    pll mincost_maxflow(int s, int t) {
+        ll c = 0, flow = 0;
+        while(dijkstra(s, t)) {
+            fi(n) if (d[i] != INF) pot[i] += d[i];
+            ll delta = INF;
+            for (int v = t; v != s; v = par[v]) mineq(delta, cap[par[v]][v]);
+            for (int v = t; v != s; v = par[v]) {
+                cap[par[v]][v] -= delta;
+                cap[v][par[v]] += delta;
+                c += cost[par[v]][v]*delta;
+            }
+            flow += delta;
+        }
+        return {c, flow};
+    }
+};

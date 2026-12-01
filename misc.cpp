@@ -125,7 +125,8 @@ public:
     T& operator[](int i){ return ar[i]; }
     T operator[](int i)const{ return ar[i]; }
     void reserve(int x){ assert(x <= len); }
-    friend operator<(const Vec<T, len>& a, const Vec<T, len>& b){
+    void resize(int x){ s = x; }
+    friend bool operator<(const Vec<T, len>& a, const Vec<T, len>& b){
         for(ll i = 0; i < min(a.size(), b.size()); i++) if (a[i] != b[i]) return a[i] < b[i];
         return a.size() < b.size();
     }
